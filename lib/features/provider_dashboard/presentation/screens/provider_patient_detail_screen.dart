@@ -8,11 +8,13 @@ import 'package:med_super/core/theme/color_schemes.dart';
 import 'package:med_super/core/widgets/app_badge.dart';
 import 'package:med_super/core/widgets/async_value_view.dart';
 import 'package:med_super/core/widgets/empty_state.dart';
+import 'package:med_super/features/auth/presentation/controllers/session_provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 import '../../domain/entities/patient.dart';
 import '../controllers/provider_dashboard_providers.dart';
 import '../widgets/provider_appointment_card.dart';
 import 'provider_clinical_requests_screen.dart';
+import 'provider_medical_history_screen.dart';
 
 class ProviderPatientDetailScreen extends ConsumerWidget {
   const ProviderPatientDetailScreen({required this.patient, super.key});
@@ -31,6 +33,9 @@ class ProviderPatientDetailScreen extends ConsumerWidget {
     // running a second, independent lookup here (the endpoint has no
     // `patientId` filter to query more narrowly anyway).
     final patientsDataAsync = ref.watch(providerPatientsDataProvider);
+
+    final user = ref.watch(sessionControllerProvider).asData?.value?.user;
+    final doctorAccountId = user?.isDoctor == true ? user?.id : null;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceApp,
@@ -86,6 +91,21 @@ class ProviderPatientDetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            if (doctorAccountId != null) ...[
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProviderMedicalHistoryScreen(
+                      patient: patient,
+                      doctorAccountId: doctorAccountId,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.assignment_outlined),
+                label: Text('provider_dashboard.medical_history.title'.tr()),
+              ),
+            ],
             if (patient.nextAppointmentAt != null) ...[
               const SizedBox(height: 16),
               // Next Appointment Card
